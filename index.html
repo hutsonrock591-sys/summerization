@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecisionReceipt — Futuristic Campus & Hostel Meeting Tasks</title>
+  <style>
+    :root {
+      --bg: #070a13;
+      --panel: #0f172a;
+      --panel-border: rgba(125, 211, 252, 0.24);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 84% 20%, rgba(168, 85, 247, 0.16), transparent 45%),
+        var(--bg);
+      overflow-x: hidden;
+      padding: 28px 18px 56px;
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      contain: strict;
+    }
+
+    .spark {
+      position: absolute;
+      border-radius: 999px;
+      background: #e0f2fe;
+      will-change: transform, opacity;
+      animation: twinkle var(--dur, 4.5s) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0.2; }
+      50% { transform: translate3d(0, -5px, 0) scale(1.25); opacity: 0.9; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 20px 24px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc 55%, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pill {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .subtitle {
+      margin: 8px 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .step {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .step.active {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: rgba(14, 116, 144, 0.25);
+    }
+
+    .step.done {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(6, 78, 59, 0.3);
+    }
+
+    .step-num {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #f1f5f9;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 134px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: #020617;
+      color: #f8fafc;
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .live-preview {
+      margin-top: 6px;
+      min-height: 18px;
+      font-size: 12.5px;
+      color: #bae6fd;
+      font-style: italic;
+    }
+
+    button, select, input.owner-input {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      border-color: rgba(196, 181, 253, 0.45);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #1e293b;
+      border-color: rgba(125, 211, 252, 0.32);
+      font-weight: 500;
+    }
+
+    button.listening {
+      background: #e11d48;
+      border-color: #fda4af;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .badge.ok {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .task {
+      border-left: 4px solid var(--cyan);
+      padding: 12px 14px;
+      margin: 10px 0;
+      background: #020617;
+      border-radius: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      border-right: 1px solid rgba(148, 163, 184, 0.16);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .quote {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    ul { margin: 0; padding-left: 20px; line-height: 1.65; }
+
+    @media (max-width: 720px) {
+      .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles"></div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>DecisionReceipt</h1>
+        <span class="pill">Frontend v1.3 • Fast Mode</span>
+      </div>
+      <p class="subtitle">Step-by-step campus, club, and hostel meeting receipt studio with instant interim mic feedback and zero-lag task drafting.</p>
+
+      <div class="stepper" id="stepper">
+        <div class="step active" id="step-1"><div class="step-num">Step 01</div><div class="step-title">Consent & Preset</div></div>
+        <div class="step" id="step-2"><div class="step-num">Step 02</div><div class="step-title">Capture / Edit</div></div>
+        <div class="step" id="step-3"><div class="step-num">Step 03</div><div class="step-title">Summary & Owners</div></div>
+        <div class="step" id="step-4"><div class="step-num">Step 04</div><div class="step-title">Approve & Copy</div></div>
+      </div>
+    </header>
+
+    <div class="card">
+      <h3>Step 1 • Privacy & Session Controls</h3>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="consent" checked onchange="scheduleSyncSteps()" />
+        <span>Consent confirmed: participants agreed to summarize this session (no audio stored).</span>
+      </label>
+      <div class="controls-row">
+        <button type="button" class="secondary" onclick="loadSample('hackathon')">Sample: Hackathon Check-in</button>
+        <button type="button" class="secondary" onclick="loadSample('hostel')">Sample: Hostel Mess Note</button>
+        <button type="button" class="secondary" onclick="wipeSession()">Wipe Session Now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Step 2 • Editable Transcript & Live Mic</h3>
+      <label for="transcript" style="display:block;margin-bottom:8px;color:var(--muted);font-size:13px;">
+        Fix typos / Telugu-English mix first, or tag the active speaker before dictating.
+      </label>
+      <textarea id="transcript" oninput="scheduleSyncSteps()"></textarea>
+      <div class="live-preview" id="livePreview"></div>
+      <div class="controls-row">
+        <button type="button" onclick="extractReceipt()">Generate Summary & Draft Tasks</button>
+        <button type="button" class="secondary" id="micBtn" onclick="toggleDictation()">Start Mic Dictation</button>
+        <select id="langSelect" aria-label="Dictation Language">
+          <option value="en-IN">English (India)</option>
+          <option value="te-IN">Telugu (India)</option>
+        </select>
+        <select id="speakerSelect" aria-label="Active Speaker">
+          <option value="">Speaker: Auto / None</option>
+          <option value="Ravi">Ravi</option>
+          <option value="Ananya">Ananya</option>
+          <option value="Kiran">Kiran</option>
+          <option value="Meena">Meena</option>
+          <option value="Suresh">Suresh</option>
+        </select>
+        <button type="button" class="secondary" onclick="copyReceipt()">Copy Receipt</button>
+        <span id="status" style="font-size:13px;color:#7dd3fc;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Step 3 • 5-Line Summary</h3>
+      <ul id="summaryList"><li>Click "Generate Summary & Draft Tasks" to preview.</li></ul>
+    </div>
+
+    <div class="card">
+      <h3>Step 4 • Draft Tasks (Confirm or Assign Missing Owners)</h3>
+      <div id="tasksContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      hackathon: [
+        "Ravi: Manam pitch deck evening 6 kalla ready cheyyali.",
+        "Ananya: I will test the demo flow and fix the UI bugs by tomorrow 10 AM.",
+        "Someone should book the projector room soon.",
+        "Kiran: Demo backup slides upload chestanu on GitHub before 8 PM."
+      ].join("\n"),
+      hostel: [
+        "Meena: Breakfast timing delay gurinchi warden ki letter ivvali.",
+        "Suresh: I will collect signatures from Block B by 5 PM today.",
+        "Need to check water filter cleaning schedule before weekend."
+      ].join("\n")
+    };
+
+    const dom = {
+      consent: document.getElementById("consent"),
+      transcript: document.getElementById("transcript"),
+      livePreview: document.getElementById("livePreview"),
+      status: document.getElementById("status"),
+      micBtn: document.getElementById("micBtn"),
+      langSelect: document.getElementById("langSelect"),
+      speakerSelect: document.getElementById("speakerSelect"),
+      summaryList: document.getElementById("summaryList"),
+      tasksContainer: document.getElementById("tasksContainer"),
+      steps: [
+        document.getElementById("step-1"),
+        document.getElementById("step-2"),
+        document.getElementById("step-3"),
+        document.getElementById("step-4")
+      ]
+    };
+
+    let recognition = null;
+    let isListening = false;
+    let tasksGenerated = false;
+    let receiptCopied = false;
+    let rafId = null;
+
+    function createSprinkles() {
+      const container = document.getElementById("sparkles");
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement("span");
+        dot.className = "spark";
+        const size = (Math.random() * 2.5 + 1.5).toFixed(1);
+        dot.style.cssText = `width:${size}px;height:${size}px;left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;--dur:${(Math.random()*3+3).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s;`;
+        frag.appendChild(dot);
+      }
+      container.appendChild(frag);
+    }
+
+    function scheduleSyncSteps() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const consentOk = dom.consent.checked;
+        const hasText = Boolean(dom.transcript.value.trim());
+        const [s1, s2, s3, s4] = dom.steps;
+
+        s1.className = "step " + (consentOk ? "done" : "active");
+        s2.className = "step " + (hasText ? "done" : (consentOk ? "active" : ""));
+        s3.className = "step " + (tasksGenerated ? "done" : (consentOk && hasText ? "active" : ""));
+        s4.className = "step " + (receiptCopied ? "done" : (tasksGenerated ? "active" : ""));
+      });
+    }
+
+    function toggleDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        dom.status.textContent = "Speech API not supported here; use Chrome or paste text.";
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = dom.langSelect.value;
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        dom.micBtn.textContent = "Stop Mic";
+        dom.micBtn.classList.add("listening");
+        dom.status.textContent = `Listening (${recognition.lang})...`;
+      };
+
+      recognition.onresult = (event) => {
+        const speaker = dom.speakerSelect.value;
+        let interim = "";
+        let finalChunk = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const txt = event.results[i][0].transcript.trim();
+          if (!txt) continue;
+          if (event.results[i].isFinal) {
+            finalChunk += (finalChunk ? " " : "") + txt;
+          } else {
+            interim += (interim ? " " : "") + txt;
+          }
+        }
+
+        dom.livePreview.textContent = interim ? `Hearing: ${speaker ? speaker + ": " : ""}${interim}` : "";
+
+        if (finalChunk) {
+          const prefix = speaker ? `${speaker}: ` : "";
+          dom.transcript.value += (dom.transcript.value.trim() ? "\n" : "") + prefix + finalChunk;
+          tasksGenerated = false;
+          scheduleSyncSteps();
+        }
+      };
+
+      recognition.onerror = (e) => {
+        dom.status.textContent = "Mic error: " + e.error;
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        dom.micBtn.textContent = "Start Mic Dictation";
+        dom.micBtn.classList.remove("listening");
+        dom.livePreview.textContent = "";
+        dom.status.textContent = "Dictation stopped.";
+      };
+
+      recognition.start();
+    }
+
+    function loadSample(key) {
+      dom.transcript.value = SAMPLES[key];
+      dom.livePreview.textContent = "";
+      tasksGenerated = false;
+      receiptCopied = false;
+      dom.status.textContent = "Loaded sample transcript.";
+      scheduleSyncSteps();
+    }
+
+    function wipeSession() {
+      if (isListening && recognition) recognition.stop();
+      dom.transcript.value = "";
+      dom.livePreview.textContent = "";
+      dom.summaryList.innerHTML = "<li>Session wiped.</li>";
+      dom.tasksContainer.innerHTML = "";
+      tasksGenerated = false;
+      receiptCopied = false;
+      dom.status.textContent = "Memory cleared.";
+      scheduleSyncSteps();
+    }
+
+    function extractReceipt() {
+      if (!dom.consent.checked) {
+        alert("Please confirm consent before generating a summary.");
+        return;
+      }
+      const raw = dom.transcript.value.trim();
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 5);
+
+      if (!lines.length) {
+        dom.summaryList.innerHTML = "<li>No transcript lines found.</li>";
+        dom.tasksContainer.innerHTML = "";
+        tasksGenerated = false;
+        scheduleSyncSteps();
+        return;
+      }
+
+      const summaryFrag = document.createDocumentFragment();
+      const tasksFrag = document.createDocumentFragment();
+
+      lines.forEach((line, i) => {
+        const li = document.createElement("li");
+        li.textContent = line;
+        summaryFrag.appendChild(li);
+
+        const colonIdx = line.indexOf(":");
+        const hasSpeaker = colonIdx > 0 && colonIdx < 18 && !line.toLowerCase().startsWith("someone");
+        const owner = hasSpeaker ? line.slice(0, colonIdx).trim() : "";
+
+        const card = document.createElement("div");
+        card.className = "task";
+        card.id = `task-${i}`;
+        card.innerHTML = `
+          <span class="${owner ? "badge ok" : "badge"}" id="badge-${i}">${escapeHtml(owner || "Owner: not assigned")}</span>
+          <p style="margin:8px 0 6px;"><strong>Draft Task:</strong> ${escapeHtml(line)}</p>
+          <div class="quote">Source quote: "${escapeHtml(line)}"</div>
+          <div class="controls-row">
+            <input class="owner-input" type="text" placeholder="Assign owner name" value="${escapeHtml(owner)}" oninput="updateOwner(${i}, this.value)" />
+            <button type="button" class="secondary" onclick="approveTask(${i})">Approve</button>
+            <button type="button" class="secondary" onclick="removeTask(${i})">Reject</button>
+          </div>
+        `;
+        tasksFrag.appendChild(card);
+      });
+
+      dom.summaryList.replaceChildren(summaryFrag);
+      dom.tasksContainer.replaceChildren(tasksFrag);
+
+      tasksGenerated = true;
+      dom.status.textContent = "Drafts ready for review.";
+      scheduleSyncSteps();
+    }
+
+    function updateOwner(i, value) {
+      const badge = document.getElementById(`badge-${i}`);
+      if (!badge) return;
+      const trimmed = value.trim();
+      badge.textContent = trimmed || "Owner: not assigned";
+      badge.className = trimmed ? "badge ok" : "badge";
+    }
+
+    function approveTask(i) {
+      const el = document.getElementById(`task-${i}`);
+      if (el) el.style.borderLeftColor = "#34d399";
+    }
+
+    function removeTask(i) {
+      const el = document.getElementById(`task-${i}`);
+      if (el) el.remove();
+    }
+
+    function copyReceipt() {
+      const items = [...dom.summaryList.querySelectorAll("li")].map(li => "- " + li.textContent).join("\n");
+      navigator.clipboard?.writeText(items);
+      receiptCopied = true;
+      dom.status.textContent = "Summary copied.";
+      scheduleSyncSteps();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    createSprinkles();
+    loadSample("hackathon");
+  </script>
+</body>
+</html>
