@@ -76,13 +76,6 @@ app.post("/api/audio-receipt", upload.single("audio"), (req, res) => {
     sizeBytes: req.file.size,
     message: "Audio received in memory (not stored)."
   });
-app.listen(PORT, () => {
-  console.log(`DecisionReceipt server running at http://localhost:${PORT}`);
-});
-```[span_5](start_span)[span_5](end_span)
-
-And replace them with:
-```js
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`DecisionReceipt server running at http://localhost:${PORT}`);
